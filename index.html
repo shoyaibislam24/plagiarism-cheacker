@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Plagiarism Checker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .highlight-exact {
+            background-color: #FFD700; /* Gold for exact matches */
+        }
+        .highlight-paraphrase {
+            background-color: #FFA07A; /* Light salmon for paraphrased content */
+        }
+        .highlight-suspicious {
+            background-color: #FF6347; /* Tomato for highly suspicious content */
+        }
+        .highlight-source {
+            background-color: #e9e9e9; /* Light gray for source highlighting */
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .document-viewer {
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            border: 1px solid #e5e7eb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+            background-color: #f9fafb;
+        }
+        .progress-ring {
+            animation: spin 2s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">Plagiarism Scan</h1>
+                    <p class="text-gray-600">Advanced similarity detection and content analysis</p>
+                </div>
+                <div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/039e9b53-57f8-4aa8-8c9a-d25a1218d659.png" alt="Shield icon representing security with blue background and white shield outline" class="h-12 w-12" />
+                </div>
+            </div>
+            <nav class="mt-4">
+                <ul class="flex space-x-4 text-sm">
+                    <li><a href="#" class="text-blue-600 font-medium">New Scan</a></li>
+                    <li><a href="#" class="text-gray-600 hover:text-blue-600">Previous Results</a></li>
+                    <li><a href="#" class="text-gray-600 hover:text-blue-600">Settings</a></li>
+                    <li><a href="#" class="text-gray-600 hover:text-blue-600">Help</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Input Section -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">Enter Content to Analyze</h2>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Scan Mode</label>
+                    <div class="flex space-x-4">
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="scan-mode" class="h-4 w-4 text-blue-600" checked>
+                            <span class="ml-2 text-gray-700">Comprehensive</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="scan-mode" class="h-4 w-4 text-blue-600">
+                            <span class="ml-2 text-gray-700">Quick Scan</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Sources to Check Against</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" class="h-4 w-4 text-blue-600" checked>
+                            <span class="ml-2 text-gray-700">Web</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" class="h-4 w-4 text-blue-600" checked>
+                            <span class="ml-2 text-gray-700">Academic Papers</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" class="h-4 w-4 text-blue-600">
+                            <span class="ml-2 text-gray-700">Books</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" class="h-4 w-4 text-blue-600">
+                            <span class="ml-2 text-gray-700">Private Database</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Document</label>
+                    <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                        <div class="space-y-1 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <div class="flex text-sm text-gray-600">
+                                <label class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                                    <span>Upload a file</span>
+                                    <input id="file-upload" name="file-upload" type="file" class="sr-only">
+                                </label>
+                                <p class="pl-1">or drag and drop</p>
+                            </div>
+                            <p class="text-xs text-gray-500">
+                                DOC, DOCX, PDF, TXT up to 10MB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="text-input" class="block text-sm font-medium text-gray-700 mb-2">Or paste text directly</label>
+                    <textarea id="text-input" rows="10" class="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="Paste your content here to check for plagiarism..."></textarea>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-500">
+                        Characters: <span id="char-count">0</span>
+                        Words: <span id="word-count">0</span>
+                    </div>
+                    <button id="scan-button" class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Start Plagiarism Check
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">Scan Results</h2>
+                
+                <div id="loading-state" class="hidden flex flex-col items-center justify-center py-12">
+                    <div class="progress-ring h-12 w-12 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
+                    <p class="text-gray-700">Analyzing your content for matches...</p>
+                    <p class="text-sm text-gray-500 mt-1">This may take a few moments</p>
+                </div>
+
+                <div id="results-container" class="hidden">
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-lg font-medium text-gray-800">Originality Score</h3>
+                            <div class="text-sm text-gray-500">Updated just now</div>
+                        </div>
+                        <div class="bg-gray-200 rounded-full h-4 mb-1">
+                            <div id="originality-bar" class="bg-blue-600 h-4 rounded-full" style="width: 100%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-600">
+                            <span>0%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="grid grid-cols-3 gap-4 text-center mb-2">
+                            <div class="bg-green-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-green-600" id="original-score">100%</div>
+                                <div class="text-xs text-green-700">Original</div>
+                            </div>
+                            <div class="bg-yellow-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-yellow-600" id="paraphrased-score">0%</div>
+                                <div class="text-xs text-yellow-700">Paraphrased</div>
+                            </div>
+                            <div class="bg-red-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-red-600" id="plagiarized-score">0%</div>
+                                <div class="text-xs text-red-700">Plagiarized</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h3 class="text-lg font-medium text-gray-800 mb-2">Match Details</h3>
+                        <div class="space-y-2">
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="flex justify-between items-center mb-1">
+                                    <div class="font-medium text-gray-700">Source Match: academicpapers.org</div>
+                                    <div class="text-sm text-gray-500">8% similarity</div>
+                                </div>
+                                <div class="text-xs text-blue-600 hover:underline cursor-pointer">https://www.academicpapers.org/example-paper</div>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="flex justify-between items-center mb-1">
+                                    <div class="font-medium text-gray-700">Source Match: wikipedia.org</div>
+                                    <div class="text-sm text-gray-500">5% similarity</div>
+                                </div>
+                                <div class="text-xs text-blue-600 hover:underline cursor-pointer">https://en.wikipedia.org/wiki/Example_article</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-800 mb-2">Document Analysis</h3>
+                        <div class="document-viewer" id="analyzed-content">
+                            <p>Your analyzed content will appear here with color-coded highlights showing matches:</p>
+                            <ul class="mt-2">
+                                <li class="highlight-exact inline-block px-1 rounded">Exact matches</li>
+                                <li class="highlight-paraphrase inline-block px-1 rounded ml-2">Paraphrased content</li>
+                                <li class="highlight-suspicious inline-block px-1 rounded ml-2">Highly suspicious</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="empty-state" class="flex flex-col items-center justify-center py-12 text-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f386c682-971e-4ec4-910a-87f68e35692f.png" alt="Magnifying glass hovering over a document with search beams radiating outward" class="h-24 w-24 mb-4" />
+                    <h3 class="text-lg font-medium text-gray-800 mb-1">No Results Yet</h3>
+                    <p class="text-gray-600 max-w-md">Submit content for analysis to view detailed plagiarism report and similarity scores.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 pt-6 border-t border-gray-200 text-sm text-gray-500">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <p>© 2025 Plagiarism Scan Pro. All rights reserved <b>Shoyaib Islam</b>.</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="hover:text-gray-700">Privacy Policy</a>
+                    <a href="#" class="hover:text-gray-700">Terms of Service</a>
+                    <a href="#" class="hover:text-gray-700">Contact Us</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Word and character count
+        const textInput = document.getElementById('text-input');
+        const charCount = document.getElementById('char-count');
+        const wordCount = document.getElementById('word-count');
+        
+        textInput.addEventListener('input', () => {
+            const text = textInput.value;
+            charCount.textContent = text.length;
+            wordCount.textContent = text.trim() ? text.trim().split(/\s+/).length : 0;
+        });
+
+        // Simulate scan process
+        const scanButton = document.getElementById('scan-button');
+        const loadingState = document.getElementById('loading-state');
+        const resultsContainer = document.getElementById('results-container');
+        const emptyState = document.getElementById('empty-state');
+        const originalityBar = document.getElementById('originality-bar');
+        const originalScore = document.getElementById('original-score');
+        const paraphrasedScore = document.getElementById('paraphrased-score');
+        const plagiarizedScore = document.getElementById('plagiarized-score');
+        const analyzedContent = document.getElementById('analyzed-content');
+
+        scanButton.addEventListener('click', () => {
+            if (!textInput.value.trim()) {
+                alert('Please enter some text to analyze');
+                return;
+            }
+
+            // Show loading state
+            loadingState.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            emptyState.classList.add('hidden');
+
+            // Simulate API call with timeout
+            setTimeout(() => {
+                loadingState.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+
+                // Generate random results for demo
+                const originality = Math.floor(Math.random() * 31) + 70; // 70-100%
+                const plagiarized = 100 - originality - Math.floor(Math.random() * 10);
+                const paraphrased = 100 - originality - plagiarized;
+
+                originalityBar.style.width = `${originality}%`;
+                originalScore.textContent = `${originality}%`;
+                paraphrasedScore.textContent = `${paraphrased}%`;
+                plagiarizedScore.textContent = `${plagiarized}%`;
+
+                // Display analyzed content with sample highlights
+                analyzedContent.innerHTML = `
+                    <p>Plagiarism detection is ${wrapSpan('the process of identifying instances of plagiarism', 'highlight-exact')} within a work or document. The widespread use of computers and the advent of the Internet have made it easier to plagiarize the work of others.</p>
+                    
+                    <p class="mt-4">${wrapSpan('Detection of plagiarism can be either manual or software-assisted', 'highlight-paraphrase')}. Manual detection requires substantial effort and excellent memory, and is impractical when documents are numerous.</p>
+                    
+                    <p class="mt-4">${wrapSpan('Plagiarism detection software', 'highlight-suspicious')} has been used to evaluate newly acquired, suspect, or disputed works, by comparing them to earlier source texts and identified plagiarized content. Some services can also check against proprietary databases, including some student essay databases.</p>
+                    
+                    <p class="mt-4">The following paragraph shows ${wrapSpan('a paraphrased version', 'highlight-paraphrase')} of content from an online source: ${wrapSpan('"Digital plagiarism detection involves comparing electronic documents to find textual similarities"', 'highlight-paraphrase')}.</p>
+                `;
+            }, 2000);
+        });
+
+        function wrapSpan(text, className) {
+            return `<span class="${className}">${text}</span>`;
+        }
+
+        // Handle file upload
+        const fileUpload = document.getElementById('file-upload');
+        fileUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Reset text input
+            textInput.value = '';
+            charCount.textContent = '0';
+            wordCount.textContent = '0';
+
+            if (file.size > 10 * 1024 * 1024) { // 10MB
+                alert('File size exceeds 10MB limit');
+                return;
+            }
+
+            // For demo purposes, just show the filename
+            alert(`File selected: ${file.name}\n\n(Note: In a real application, this would extract text from the file for analysis)`);
+        });
+    </script>
+</body>
+</html>
+
